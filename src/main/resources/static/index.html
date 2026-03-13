@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciador de Tarefas</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background:#f4f6f9;
+            margin:0;
+        }
+
+        header{
+            background:#ff6a00;
+            color:white;
+            padding:20px;
+            text-align:center;
+        }
+
+        .container{
+            width:600px;
+            margin:30px auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        input, textarea{
+            width:100%;
+            padding:10px;
+            margin:5px 0;
+            border-radius:5px;
+            border:1px solid #ccc;
+        }
+
+        button{
+            background:#ff6a00;
+            color:white;
+            border:none;
+            padding:10px;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+        button:hover{
+            background:#e65c00;
+        }
+
+        .tarefa{
+            border-bottom:1px solid #ddd;
+            padding:10px;
+        }
+
+        .concluida{
+            text-decoration: line-through;
+            color:gray;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>Lista de Tarefas</h1>
+</header>
+
+<div class="container">
+
+    <h3>Nova Tarefa</h3>
+
+    <input id="titulo" placeholder="Título da tarefa">
+    <textarea id="descricao" placeholder="Descrição"></textarea>
+
+    <button onclick="criarTarefa()">Adicionar</button>
+
+    <hr>
+
+    <h3>Minhas Tarefas</h3>
+
+    <div id="lista"></div>
+
+</div>
+
+<script>
+
+    const api = "http://localhost:8080/tarefas"
+
+    function carregarTarefas(){
+
+        fetch(api)
+            .then(res => res.json())
+            .then(tarefas => {
+
+                let lista = document.getElementById("lista")
+                lista.innerHTML=""
+
+                tarefas.forEach(t => {
+
+                    lista.innerHTML += `
+<div class="tarefa">
+
+<h4 class="${t.concluida ? 'concluida':''}">
+${t.titulo}
+</h4>
+
+<p>${t.descricao}</p>
+
+<button onclick="concluir(${t.id})">Concluir</button>
+
+</div>
+`
+
+                })
+
+            })
+
+    }
+
+    function criarTarefa(){
+
+        let titulo = document.getElementById("titulo").value
+        let descricao = document.getElementById("descricao").value
+
+        fetch(api,{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                titulo:titulo,
+                descricao:descricao,
+                concluida:false
+            })
+        })
+            .then(()=>{
+
+                document.getElementById("titulo").value=""
+                document.getElementById("descricao").value=""
+
+                carregarTarefas()
+
+            })
+
+    }
+
+    function concluir(id){
+
+        fetch(api + "/" + id,{
+            method:"PUT"
+        })
+            .then(()=>carregarTarefas())
+
+    }
+
+    carregarTarefas()
+
+</script>
+
+</body>
+</html>
